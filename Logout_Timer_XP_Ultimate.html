@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Logout Timer XP Lite</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#f4f6f9;padding:20px}
+.container{max-width:430px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+h2{text-align:center;color:#0078D4;margin:0 0 10px}
+.info,.logout,.countdown,.progress-text{text-align:center;font-weight:bold}
+.info{color:#444;margin-bottom:10px}.logout{color:#0078D4;font-size:20px;margin:10px 0}.countdown{font-size:26px;margin:12px 0}
+input{width:100%;height:42px;box-sizing:border-box}
+.progress-container{width:100%;height:24px;border:1px solid #7f9db9;background:#dfe8f6;overflow:hidden;margin-top:15px;border-radius:3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.progress-bar{height:100%;width:0%;position:relative;overflow:hidden;background:linear-gradient(to bottom,#7cc4ff,#3b84e7,#2a6fd6)}
+.progress-bar::after{content:'';position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:xpshine 2s linear infinite}
+.progress-bar.complete::after{display:none;animation:none}
+@keyframes xpshine{from{left:-40%}to{left:120%}}
+#celebration{display:none;text-align:center;font-size:42px;margin-top:15px;animation:party .8s infinite alternate}
+@keyframes party{from{transform:scale(1)}to{transform:scale(1.15)}}
+</style>
+<script>
+var timer;
+setInterval(()=>{document.getElementById('now').innerHTML=new Date().toLocaleTimeString();},1000);
+function calculate(){
+let v=document.getElementById('loginTime').value;if(!v)return;
+let p=v.split(':'); let h=parseInt(p[0]),m=parseInt(p[1]);
+let lm=(h*60)+m+510; lm%=1440;
+let oh=Math.floor(lm/60),om=lm%60;
+let ap=oh>=12?'PM':'AM'; let dh=oh%12||12;
+document.getElementById('logout').innerHTML='Logout: '+('0'+dh).slice(-2)+':'+('0'+om).slice(-2)+' '+ap;
+start(h,m,oh,om);
+}
+function start(lh,lm,oh,om){
+if(timer)clearInterval(timer);
+timer=setInterval(function(){
+let now=new Date();
+let login=new Date(); login.setHours(lh,lm,0,0);
+let logout=new Date(); logout.setHours(oh,om,0,0);
+if(logout<=login) logout.setDate(logout.getDate()+1);
+let cd=document.getElementById('countdown');
+let bar=document.getElementById('bar');
+if(now>=logout){
+cd.innerHTML='WORKDAY COMPLETE'; cd.style.color='green';
+bar.style.width='100%'; bar.classList.add('complete');
+document.getElementById('progress').innerHTML='100% Complete';
+document.getElementById('celebration').style.display='block';
+return;}
+document.getElementById('celebration').style.display='none';
+bar.classList.remove('complete');
+if(now<login){cd.innerHTML='Waiting to Start';cd.style.color='gray';return;}
+let diff=logout-now;
+let hrs=Math.floor(diff/3600000),mins=Math.floor((diff%3600000)/60000),secs=Math.floor((diff%60000)/1000);
+cd.innerHTML=hrs+'h '+mins+'m '+secs+'s';
+if(hrs===0&&mins<30) cd.style.color='red';
+else if(hrs<2) cd.style.color='orange';
+else cd.style.color='green';
+let pr=((now-login)/(logout-login))*100; pr=Math.max(0,Math.min(100,pr));
+bar.style.width=pr+'%';
+document.getElementById('progress').innerHTML=pr.toFixed(1)+'% Complete';
+},1000);
+}
+</script>
+</head>
+<body>
+<div class="container">
+<h2>⏰ Logout Timer</h2>
+<div class="info">Current Time: <span id="now"></span></div>
+<input type="time" id="loginTime" onchange="calculate()">
+<div id="logout" class="logout">Select Login Time</div>
+<div id="countdown" class="countdown">--</div>
+<div class="progress-container"><div id="bar" class="progress-bar"></div></div>
+<div id="progress" class="progress-text">0% Complete</div>
+<div id="celebration">🎉🎊🥳🎉<br>GO HOME!</div>
+</div>
+</body>
+</html>
